@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-look="e" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job search agent | Bhushan Misal</title>
+<meta name="description" content="An agent that drafts tailored job applications from saved facts, and asks on Telegram when it isn&#x27;t sure.">
+<link rel="canonical" href="https://bhushan123misal.github.io/projects/job-agent/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bhushan Misal">
+<meta property="og:title" content="Job search agent | Bhushan Misal">
+<meta property="og:description" content="An agent that drafts tailored job applications from saved facts, and asks on Telegram when it isn&#x27;t sure.">
+<meta property="og:url" content="https://bhushan123misal.github.io/projects/job-agent/">
+<meta property="og:image" content="https://bhushan123misal.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bhushan Misal, Backend and AI Engineer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||"dark"</script>
+<link rel="preload" href="/assets/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/project.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="w1" aria-label="Main"><b><a href="/">Bhushan Misal</a></b><a href="/#exp">Experience</a><a href="/#work">Projects</a><a href="/#about">About</a><a href="/#contact">Contact</a><button class="theme" type="button" aria-label="Switch between light and dark mode">
+    <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+    <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button></nav>
+<main id="main" class="w1"><a class="back" href="/#work">All projects</a><h1 class="ttl">Job search agent</h1><p class="lead">Drafts tailored job applications from my real facts, and checks with me on Telegram.</p><div class="meta"><p>Code not public yet</p><p>Python, FastAPI, SQLite, Claude, Chrome extension, Telegram</p></div>
+<div class="stage dk"><video controls muted playsinline preload="none" poster="/assets/job-agent-demo.webp" src="/assets/job-agent-demo.mp4" aria-label="Screen recording, no sound: the extension fills in a local test form for a made-up person"></video></div><p class="cap">27 seconds, no sound. The real extension on a local test form, with a made-up person.</p>
+<div class="art"><nav class="toc" aria-label="On this page"><a href="#the-problem">The problem</a><a href="#how-it-works">How it works</a><a href="#the-hard-part">The hard part</a><a href="#what-id-change-next">What I'd change next</a></nav><article>
+<section id="the-problem"><h2>The problem</h2>
+<p>Applying for a job means finding it, checking that it fits, reworking a resume and answering the same questions in yet another form. Software can do all of that. The risk is that it makes something up, or applies twice.</p>
+</section>
+<section id="how-it-works"><h2>How it works</h2>
+<figure><div class="fig"><div class="flow">
+  <div class="lane">
+    <p>Find</p>
+    <ol>
+      <li>Read the job boards</li>
+      <li>Drop obvious misses with plain rules</li>
+      <li>Claude checks each must-have against my facts</li>
+    </ol>
+  </div>
+  <div class="lane">
+    <p>Prepare</p>
+    <ol>
+      <li>Read the form's questions</li>
+      <li class="hard">Answer from saved facts and earlier answers</li>
+      <li class="hard">Ask me on Telegram when it isn't sure</li>
+    </ol>
+  </div>
+  <div class="lane">
+    <p>Apply</p>
+    <ol>
+      <li>A Chrome extension fills the form</li>
+      <li>Read every field back</li>
+      <li>Submit, then record the result</li>
+    </ol>
+  </div>
+</div></div><figcaption><span class="key"></span> marks the hard part.</figcaption></figure>
+</section>
+<section id="the-hard-part"><h2>The hard part</h2>
+<h3>Every form is different</h3>
+<p>The agent first reads the form's own questions. Greenhouse lists them in a public API. On the other sites, the extension visits the page and reports the fields.</p>
+<p>Plain rules answer what they can: name, links, location, and anything I've answered before in the same words. What's left goes to Claude along with my facts and my earlier answers. Claude can say that an old question asks the same thing in different words, and a second check confirms that the answer fits.</p>
+<p>Claude can also say "missing". Then the question comes to me on Telegram, and my answer is saved for next time. Questions about pay never go to the model.</p>
+<h3>Never applying twice</h3>
+<p>Each application is claimed in SQLite before the form opens, and the database allows one live claim at a time. If the connection drops after Submit may have been pressed, the application is marked "unknown" and is never retried on its own.</p>
+<h3>Testing it without real employers</h3>
+<p>The browser tests run the real extension against local copies of the forms. In all, about 2,500 test functions expand to more than 11,600 cases.</p>
+</section>
+<section id="what-id-change-next"><h2>What I'd change next</h2>
+<ul>
+<li>It needs a Mac that is awake with Chrome open. I'd like the sending to survive a closed laptop.</li>
+<li>Read the form once more between the last check and the click.</li>
+<li>Cover more sites. Workday and SmartRecruiters jobs are found and prepared, but I send those by hand.</li>
+</ul>
+</section>
+</article></div>
+<nav class="nx" aria-label="Other projects"><a href="/#work">All projects</a><a href="/projects/llm-stack/">Next: LLM stack by hand</a></nav></main>
+<script src="/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-look="e" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM stack by hand | Bhushan Misal</title>
+<meta name="description" content="Five small scripts that host, stream and measure a local language model over plain HTTP.">
+<link rel="canonical" href="https://bhushan123misal.github.io/projects/llm-stack/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bhushan Misal">
+<meta property="og:title" content="LLM stack by hand | Bhushan Misal">
+<meta property="og:description" content="Five small scripts that host, stream and measure a local language model over plain HTTP.">
+<meta property="og:url" content="https://bhushan123misal.github.io/projects/llm-stack/">
+<meta property="og:image" content="https://bhushan123misal.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bhushan Misal, Backend and AI Engineer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||"dark"</script>
+<link rel="preload" href="/assets/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/project.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="w1" aria-label="Main"><b><a href="/">Bhushan Misal</a></b><a href="/#exp">Experience</a><a href="/#work">Projects</a><a href="/#about">About</a><a href="/#contact">Contact</a><button class="theme" type="button" aria-label="Switch between light and dark mode">
+    <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+    <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button></nav>
+<main id="main" class="w1"><a class="back" href="/#work">All projects</a><h1 class="ttl">LLM stack by hand</h1><p class="lead">Building an LLM stack from the ground up on a laptop.</p><div class="meta"><a class="go" href="https://github.com/bhushan123misal/llm-stack">View code</a><p>Python, Ollama, Llama 3.2</p></div>
+<div class="stage dk"><div class="v v-llm" role="img" aria-label="Writing speed: 100 tokens per second for the 3B model, 27 for the 14B model">
+  <div class="sp"><b>100</b><span>tokens a second<br>3B model</span></div><div class="track"><i style="width:100%"></i></div>
+  <div class="sp two"><b>27</b><span>tokens a second<br>14B model</span></div><div class="track two"><i style="width:27%"></i></div></div></div>
+<div class="art"><nav class="toc" aria-label="On this page"><a href="#the-problem">The problem</a><a href="#how-it-works">How it works</a><a href="#the-hard-part">The hard part</a><a href="#what-id-change-next">What I'd change next</a></nav><article>
+<section id="the-problem"><h2>The problem</h2>
+<p>Libraries hide what a language model server does. I wanted to see it directly, so each script here is plain Python and one HTTP library, with no framework in between.</p>
+</section>
+<section id="how-it-works"><h2>How it works</h2>
+<figure><div class="fig"><div class="flow">
+  <div class="lane">
+    <p>Script</p>
+    <ol>
+      <li>Build one JSON request</li>
+      <li>Send it over HTTP</li>
+    </ol>
+  </div>
+  <div class="lane">
+    <p>Ollama on the Mac</p>
+    <ol>
+      <li>Load the model</li>
+      <li>Read the prompt, all at once</li>
+      <li class="hard">Write the answer, one token at a time</li>
+    </ol>
+  </div>
+  <div class="lane">
+    <p>Back in the script</p>
+    <ol>
+      <li>Print each token as it arrives</li>
+      <li>Work out the speed from the timings</li>
+    </ol>
+  </div>
+</div></div><figcaption><span class="key"></span> marks the slow part, which is what the measurements are about.</figcaption></figure>
+<ul>
+<li><code>ask.py</code> asks one question and reports reading and writing speed.</li>
+<li><code>stream.py</code> prints the answer token by token.</li>
+<li><code>chat.py</code> holds a conversation. The server remembers nothing, so the script resends the whole history every turn and prints how it grows.</li>
+<li><code>temperature.py</code> asks the same question at three temperatures. At 0, all three answers are identical.</li>
+<li><code>compare.py</code> runs the same prompt on several models and compares them.</li>
+</ul>
+</section>
+<section id="the-hard-part"><h2>The hard part</h2>
+<h3>Explaining why a bigger model is slower</h3>
+<figure><div class="fig bars">
+  <div>
+    <h4>Size in memory</h4>
+    <dl>
+      <dt>llama3.2</dt><dd><i style="width:19%"></i>2.3 GB</dd>
+      <dt>qwen3:14b</dt><dd class="main"><i style="width:75%"></i>9.3 GB</dd>
+    </dl>
+  </div>
+  <div>
+    <h4>Writing speed</h4>
+    <dl>
+      <dt>llama3.2</dt><dd><i style="width:62%"></i>100 tokens/s</dd>
+      <dt>qwen3:14b</dt><dd class="main"><i style="width:17%"></i>27 tokens/s</dd>
+    </dl>
+  </div>
+</div><figcaption>Measured on an M5 Pro with 24 GB of memory, with a prompt of about 1,000 tokens and a 200-token answer.</figcaption></figure>
+<p>Every new token means reading all of the model's weights once, so writing speed is limited by how fast memory moves data. The 14B model is 4.6 times the size on disk and writes 3.7 times slower. Reading the prompt is 20 to 25 times faster than writing, because its tokens are processed together.</p>
+<p>A fair comparison took some care. The script unloads every model first so each one starts cold, fixes the answer length, sets the temperature to 0, and turns off "thinking", which would have skewed the token count.</p>
+</section>
+<section id="what-id-change-next"><h2>What I'd change next</h2>
+<ul>
+<li>Run each measurement several times and show the spread, not a single run.</li>
+</ul>
+</section>
+</article></div>
+<nav class="nx" aria-label="Other projects"><a href="/#work">All projects</a><a href="/projects/trading-engine/">Next: NSE trading engine</a></nav></main>
+<script src="/site.js"></script>
+</body>
+</html>

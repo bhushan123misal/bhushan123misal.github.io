@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-look="e" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KVStore | Bhushan Misal</title>
+<meta name="description" content="A three-node key-value database with leader election, replication and a write-ahead log, in pure Python.">
+<link rel="canonical" href="https://bhushan123misal.github.io/projects/kvstore/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bhushan Misal">
+<meta property="og:title" content="KVStore | Bhushan Misal">
+<meta property="og:description" content="A three-node key-value database with leader election, replication and a write-ahead log, in pure Python.">
+<meta property="og:url" content="https://bhushan123misal.github.io/projects/kvstore/">
+<meta property="og:image" content="https://bhushan123misal.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bhushan Misal, Backend and AI Engineer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||"dark"</script>
+<link rel="preload" href="/assets/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/project.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="w1" aria-label="Main"><b><a href="/">Bhushan Misal</a></b><a href="/#exp">Experience</a><a href="/#work">Projects</a><a href="/#about">About</a><a href="/#contact">Contact</a><button class="theme" type="button" aria-label="Switch between light and dark mode">
+    <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+    <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button></nav>
+<main id="main" class="w1"><a class="back" href="/#work">All projects</a><h1 class="ttl">KVStore</h1><p class="lead">A distributed key-value database with Raft, in pure Python.</p><div class="meta"><a class="go" href="https://github.com/bhushan123misal/kvstore">View code</a><p>Python, Raft, Docker</p></div>
+<div class="stage dk"><div class="v v-kv"><svg viewBox="0 0 360 240" role="img" aria-label="Three nodes: one was killed and another took over as leader in 1.4 seconds">
+  <path d="M180 62 78 178M180 62 282 178M78 178H282" class="w"/><circle cx="180" cy="62" r="40" class="lead"/><circle cx="78" cy="178" r="34" class="n"/><circle cx="282" cy="178" r="34" class="dead"/>
+  <text x="180" y="67" class="lt">leader</text><text x="78" y="183">follower</text><text x="282" y="183" class="dt">killed</text></svg><p>New leader in 1.4 seconds, saved data still there.</p></div></div>
+<div class="art"><nav class="toc" aria-label="On this page"><a href="#the-problem">The problem</a><a href="#how-it-works">How it works</a><a href="#the-hard-part">The hard part</a><a href="#what-id-change-next">What I'd change next</a></nav><article>
+<section id="the-problem"><h2>The problem</h2>
+<p>A database has to survive two things: a crash halfway through a write, and the loss of a whole machine. KVStore is built around both, using only Python's standard library.</p>
+</section>
+<section id="how-it-works"><h2>How it works</h2>
+<figure style="max-width:34rem"><div class="fig draw"><svg viewBox="0 0 400 250" role="img" aria-label="A client writes to the leader, which copies each write to two followers and answers once two of the three nodes have it">
+  <defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="tip" d="M0 0 8 4 0 8Z"/></marker></defs>
+  <rect class="node" x="10" y="97" width="82" height="46" rx="8"/><text x="51" y="125" text-anchor="middle">Client</text>
+  <path class="wire" d="M92 120H153" marker-end="url(#tip)"/><text class="dim" x="122" y="110" text-anchor="middle">PUT</text>
+  <rect class="node hot" x="156" y="78" width="96" height="84" rx="10"/><text x="204" y="112" text-anchor="middle" font-weight="700">Leader</text><text class="dim" x="204" y="132" text-anchor="middle">log, fsync,</text><text class="dim" x="204" y="148" text-anchor="middle">then copy</text>
+  <path class="wire" d="M252 100 303 59" marker-end="url(#tip)"/><path class="wire" d="M252 140 303 181" marker-end="url(#tip)"/>
+  <rect class="node" x="306" y="28" width="84" height="54" rx="10"/><text x="348" y="60" text-anchor="middle">Follower</text>
+  <rect class="node" x="306" y="158" width="84" height="54" rx="10"/><text x="348" y="190" text-anchor="middle">Follower</text>
+  <text class="dim" x="204" y="236" text-anchor="middle">Answers OK once two of the three nodes have the write</text>
+</svg></div></figure>
+<p>Clients use HTTP. Any node can answer a read, though a follower may be slightly behind. Writes go to the leader, and the other nodes reply with its address. If the leader goes quiet, a follower asks for votes after a random wait of 0.8 to 1.5 seconds and takes over once it has a majority.</p>
+<figure><div class="fig"><pre class="term">$ curl -X PUT localhost:17071/kv/city --data-binary Bangalore
+OK
+$ kill -9 &lt;the leader, n2&gt;
+
+$ curl localhost:17072/raft/whois          <b># 1.4 seconds later n3 had taken over</b>
+{"role": "leader", "term": 6, "leaderId": "n3", "leaderAddr": "http://127.0.0.1:17072"}
+
+$ curl localhost:17072/kv/city
+Bangalore</pre></div><figcaption>From a run on my Mac with three local nodes.</figcaption></figure>
+</section>
+<section id="the-hard-part"><h2>The hard part</h2>
+<h3>Coming back from a crash without bad data</h3>
+<p>Each write is added to the log with a checksum and flushed to disk before it changes anything in memory. On restart, the node loads the last snapshot and replays the log. At the first incomplete or damaged record it stops and cuts off the rest, so half a write can never come back as data.</p>
+<p>Snapshots are written to a temporary file and then renamed into place. A crash leaves either the old snapshot or the new one, never half of one. A batch of writes shares one flush instead of needing one each.</p>
+</section>
+<section id="what-id-change-next"><h2>What I'd change next</h2>
+<ul>
+<li>Stop a healthy leader from calling new elections. Its own election timer keeps firing, so the term climbs about once a second and a write can fail at the wrong moment.</li>
+<li>Let a node that was down catch up. It keeps its old data but never receives the writes it missed.</li>
+<li>Save on the leader only after a majority has the write. Today the leader applies it first.</li>
+<li>Turn the failover checks into automated tests.</li>
+</ul>
+</section>
+</article></div>
+<nav class="nx" aria-label="Other projects"><a href="/#work">All projects</a><a href="/#contact">Get in touch</a></nav></main>
+<script src="/site.js"></script>
+</body>
+</html>

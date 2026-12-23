@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-look="e" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice diary | Bhushan Misal</title>
+<meta name="description" content="How I built a voice diary: short notes from my phone, transcribed on my own server, and answered by Claude.">
+<link rel="canonical" href="https://bhushan123misal.github.io/projects/voice-diary/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bhushan Misal">
+<meta property="og:title" content="Voice diary | Bhushan Misal">
+<meta property="og:description" content="How I built a voice diary: short notes from my phone, transcribed on my own server, and answered by Claude.">
+<meta property="og:url" content="https://bhushan123misal.github.io/projects/voice-diary/">
+<meta property="og:image" content="https://bhushan123misal.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bhushan Misal, Backend and AI Engineer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||"dark"</script>
+<link rel="preload" href="/assets/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/project.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="w1" aria-label="Main"><b><a href="/">Bhushan Misal</a></b><a href="/#exp">Experience</a><a href="/#work">Projects</a><a href="/#about">About</a><a href="/#contact">Contact</a><button class="theme" type="button" aria-label="Switch between light and dark mode">
+    <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+    <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button></nav>
+<main id="main" class="w1"><a class="back" href="/#work">All projects</a><h1 class="ttl">Voice diary</h1><p class="lead">Hold a button, say what just happened, let go. Ask Claude about it tonight, or a year from now.</p><div class="meta"><a class="go" href="https://github.com/bhushan123misal/voice-journel">View code</a><p>Python, Expo / React Native, faster-whisper, MCP, Hetzner, Backblaze B2</p></div>
+<div class="stage dk"><div class="v v-voice day" role="img" aria-label="Illustration: short voice notes saved through the day, then Claude answering questions about today and about the past month">
+  <div class="phone"><small>Recording</small><div class="wave"><i style="height:22%"></i><i style="height:48%"></i><i style="height:34%"></i><i style="height:70%"></i><i style="height:92%"></i><i style="height:58%"></i><i style="height:80%"></i><i style="height:40%"></i><i style="height:64%"></i><i style="height:96%"></i><i style="height:52%"></i><i style="height:30%"></i><i style="height:74%"></i><i style="height:44%"></i><i style="height:60%"></i><i style="height:26%"></i></div><div class="hold"></div></div>
+  <ol class="log"><li><time>7:30</time>Going to the gym</li><li><time>8:01</time>Benched 50 kilos, 7 reps</li><li><time>8:40</time>Eating now</li><li><time>21:15, a longer one</time>Found the upload bug today. It was the timeout, not the network, so tomorrow I want to…</li></ol>
+  <div class="talk"><p class="me">What did I do today?</p><p class="ai">Gym at 7:30, where you benched 50 kilos for 7 reps. Later you found the upload bug: it was the timeout.</p><p class="me">How has my bench changed this month?</p><p class="ai">It went from 45 kilos to 50.</p></div></div></div><p class="cap">An illustration with made-up notes.</p>
+<div class="art"><nav class="toc" aria-label="On this page"><a href="#why">Why I built it</a><a href="#rules">What mattered most</a><a href="#path">What happens to a note</a><a href="#lost">Never losing a note</a><a href="#sides">What Claude can and can't touch</a><a href="#cost">Running it</a><a href="#next">What I'd change next</a></nav><article><section id="why"><h2>Why I built it</h2><p>I wanted a record of my day without stopping to write one. Something happens, I hold a button, say it and let go. "Going to the gym." "Benched 50 kilos, 7 reps." "Eating now." Then the phone goes back in my pocket.</p>
+<p>Most notes last a few seconds. A double tap keeps it recording hands-free for longer ones, up to 30 minutes.</p>
+<p>Later I ask Claude about it in plain words. What did I do today? What do I still have to do? When did I last call mom? I never mark anything as a to-do. If I say "need to call mom" in the morning and "called mom" in the evening, Claude reads both and knows it's done.</p></section><section id="rules"><h2>What mattered most</h2><p>I wrote these down in order before writing any code. When two things pulled against each other, the higher one won.</p>
+<ol class="st"><li><b>Recording is instant.</b> There are many notes a day. If it takes more than a moment, I'll stop doing it.</li><li><b>No note is lost.</b> A note stays on the phone until the server confirms it has it.</li><li><b>Every note is a moment in time.</b> It belongs to the local day and time where I said it.</li><li><b>It's private.</b> Only I can sign in. Claude can read my notes but can never change or delete them.</li></ol></section><section id="path"><h2>What happens to a note</h2><ol class="st"><li>The app saves the clip on the phone and adds it to a queue, with its own id, the time and the time zone.</li><li>The queue sends one clip at a time, oldest first.</li><li>The server checks that the file is real audio, writes it to disk and records it in the database. Only then does it tell the phone the note is safe.</li><li>The phone deletes its copy.</li><li>A separate worker picks up the oldest waiting note and turns it into text with faster-whisper, on the server's own CPU. The audio never goes to a speech service.</li><li>The text and the search index are saved together, so Claude can find the note as soon as it's done.</li></ol>
+<p>If transcription fails three times, the note is marked as failed and I can retry it from the app. The recording is still there. I can also play a note, correct its text or delete it, and Claude sees the corrected version.</p></section><section id="lost"><h2>Never losing a note</h2><p>The awkward case isn't a failed upload. It's an upload that worked when the phone never heard back.</p>
+<figure><div class="box dk"><div class="lost"><div><span>Phone</span><p>Here is note 7f3a</p></div><div class="srv"><span>Server</span><p>Saved it</p></div><div class="bad srv"><span>Network</span><p>The reply is lost</p></div><div><span>5 s later</span><p>Here is note 7f3a, again</p></div><div class="srv ok"><span>Server</span><p>Already have 7f3a, same bytes</p></div><div><span>Phone</span><p>Now I can delete my copy</p></div></div></div><p class="cap">The id is made on the phone, so sending a note twice never creates two notes.</p></figure>
+<p style="margin-top:1.75rem">After a failure the app waits 5 seconds, then doubles the wait up to 5 minutes, and never gives up. If the server says a clip can never be accepted, the app sets that one aside, shows it to me and moves on, so one bad file can't block the rest.</p>
+<p>The phone also checks that the reply names that exact note. Some Wi-Fi login pages answer "200 OK" to everything. Without this check, the app would delete a recording the server never received.</p></section><section id="sides"><h2>What Claude can and can't touch</h2><p>The side that writes and the side that reads meet in one place: the database. They run in separate containers on separate networks, with separate credentials.</p>
+<figure><div class="box dk"><div class="sides"><div><b>App side</b><small>Saves audio, writes notes</small></div><div class="db">Notes database<small>Claude's side: read-only</small></div><div><b>Claude's side</b><small>Reads text. Can't see the audio files</small></div></div></div></figure>
+<p style="margin-top:1.75rem">Claude gets three tools: list the notes for some days, search for words, and read one note. Search matches word forms, so "bench" also finds "benched". Here is what comes back.</p>
+<figure><div class="box dk"><pre><b>list_notes(start_date="2026-12-18")</b>
+
+## 2026-12-18 (Friday)
+- 07:35 Asia/Kolkata: At the gym, bench press, 45 kilos, 3 reps.
+- 11:10 Asia/Kolkata: finished the retry logic for the upload queue.
+- 13:45 Asia/Kolkata: called mom after lunch.
+- 19:00 Asia/Kolkata: need to buy groceries tomorrow</pre></div><p class="cap">Real output, with the note ids removed. The notes are made up.</p></figure>
+<p style="margin-top:1.75rem">I sign in to it through GitHub. Anyone with a GitHub account can reach that page, so the server checks my numeric account id on every request. A username can be renamed and then taken by someone else. The number can't.</p>
+<p>The transcription worker has no network at all. The speech model is built into its image.</p></section><section id="cost"><h2>Running it</h2><p>My first plan was AWS. For one person's diary that was more than I needed, so I moved the design to a small Hetzner server with 2 ARM cores and 4 GB of memory.</p>
+<p>There is a trade-off. Hetzner doesn't encrypt the disk, and AWS would have. The nightly backups go to Backblaze B2, which does encrypt them, using a key that can add files but not delete them.</p>
+<p>A scheduled GitHub Actions job checks the server from outside and emails me if the server, the backup or the disk has a problem.</p></section><section id="next"><h2>What I'd change next</h2><ul><li><b>Uploads in the background.</b> Expo's version crashed the app on iOS on the first upload, so notes currently upload while the app is open. Anything cut off is sent again the next time I open it.</li><li><b>Recording from the lock screen.</b> Today the shortcut opens the app first. Doing it without that needs code written in Swift.</li><li><b>A tighter network for Claude's side.</b> It only needs to reach GitHub and claude.ai, and nothing enforces that yet.</li><li><b>Fewer old backups.</b> A full copy of the database every night adds up over the years.</li></ul></section></article></div>
+<nav class="nx" aria-label="Other projects"><a href="/#work">All projects</a><a href="/projects/telegram-remote/">Next: Telegram remote for Claude Code</a></nav></main>
+<script src="/site.js"></script>
+</body>
+</html>
